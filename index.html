@@ -1,0 +1,1903 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fijne Feestdagen! ✨</title>
+
+    <!-- Optionele Google Fonts met elegante fallbacks -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* =========================================================
+           1. KLEUREN, TYPOGRAFIE & BASISINSTELLINGEN
+           ========================================================= */
+        :root {
+            --bg-night: #07101f;
+            --bg-emerald: #0a2420;
+            --bg-burgundy: #280c17;
+            --gold-light: #fae7b4;
+            --gold-mid: #e5c16c;
+            --gold-dark: #b38932;
+            --cream: #fdfaf3;
+            --cream-muted: rgba(253, 250, 243, 0.76);
+            --glass-bg: rgba(9, 19, 30, 0.62);
+            --glass-border: rgba(229, 193, 108, 0.34);
+            --font-serif: 'Playfair Display', Georgia, 'Times New Roman', serif;
+            --font-sans: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        html, body {
+            min-height: 100%;
+            width: 100%;
+            overflow-x: hidden;
+            font-family: var(--font-sans);
+            color: var(--cream);
+            background-color: var(--bg-night);
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Diep nachtblauw, smaragd en subtiel bordeaux achtergrondverloop */
+        body {
+            background:
+                radial-gradient(circle at 15% 18%, rgba(15, 68, 56, 0.58) 0%, transparent 50%),
+                radial-gradient(circle at 85% 82%, rgba(74, 18, 38, 0.52) 0%, transparent 52%),
+                radial-gradient(circle at 50% 0%, #0e213d 0%, #07101f 55%, #040912 100%);
+            background-attachment: fixed;
+            position: relative;
+        }
+
+        /* =========================================================
+           2. ACHTERGRONDLAGEN (NOORDERLICHT, CANVAS, KERSTMAN)
+           ========================================================= */
+
+        /* Magisch Noorderlicht (Aurora Borealis) hoog aan de hemel */
+        .aurora-layer {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 1.2s ease-in-out;
+            overflow: hidden;
+        }
+
+        .aurora-layer.active {
+            opacity: 1;
+        }
+
+        .aurora-ribbon {
+            position: absolute;
+            top: -18%;
+            left: -20%;
+            width: 140%;
+            height: 62vh;
+            filter: blur(52px);
+            mix-blend-mode: screen;
+            transform-origin: center top;
+        }
+
+        .aurora-ribbon--1 {
+            background: radial-gradient(ellipse at 30% 45%, rgba(28, 226, 155, 0.42) 0%, rgba(16, 150, 118, 0.16) 45%, transparent 72%);
+            animation: auroraDrift1 14s ease-in-out infinite alternate;
+        }
+
+        .aurora-ribbon--2 {
+            background: radial-gradient(ellipse at 70% 35%, rgba(147, 74, 232, 0.36) 0%, rgba(229, 193, 108, 0.18) 42%, transparent 70%);
+            animation: auroraDrift2 18s ease-in-out infinite alternate;
+        }
+
+        .aurora-ribbon--3 {
+            background: radial-gradient(ellipse at 50% 25%, rgba(245, 206, 112, 0.24) 0%, rgba(34, 211, 166, 0.22) 48%, transparent 74%);
+            animation: auroraDrift3 12s ease-in-out infinite alternate;
+        }
+
+        @keyframes auroraDrift1 {
+            0%   { transform: translateX(-6%) translateY(0%) rotate(-4deg) scaleY(1); }
+            100% { transform: translateX(8%) translateY(6%) rotate(3deg) scaleY(1.18); }
+        }
+
+        @keyframes auroraDrift2 {
+            0%   { transform: translateX(7%) translateY(3%) rotate(4deg) scaleY(1.12); }
+            100% { transform: translateX(-7%) translateY(-4%) rotate(-3deg) scaleY(0.95); }
+        }
+
+        @keyframes auroraDrift3 {
+            0%   { transform: translateX(-4%) translateY(-2%) scaleX(1.05); }
+            100% { transform: translateX(5%) translateY(5%) scaleX(0.95); }
+        }
+
+        /* Full-screen canvas voor sneeuw, vuurwerk, confetti & sterrenstof */
+        #effectsCanvas {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1;
+            pointer-events: none;
+            display: block;
+        }
+
+        /* Vliegende Kerstman op arreslee met Rudolph */
+        #santaContainer {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 15;
+            pointer-events: none;
+            opacity: 0;
+            will-change: transform, opacity;
+            width: clamp(190px, 28vw, 310px);
+        }
+
+        #santaContainer.flying {
+            opacity: 1;
+        }
+
+        .santa-svg {
+            width: 100%;
+            height: auto;
+            filter: drop-shadow(0 6px 14px rgba(0, 0, 0, 0.55)) drop-shadow(0 0 12px rgba(250, 231, 180, 0.28));
+            display: block;
+        }
+
+        /* Gloeiend rood neusje van Rudolph */
+        .rudolph-nose {
+            fill: #ff3b3b;
+            filter: drop-shadow(0 0 6px #ff2a2a);
+            animation: nosePulse 0.9s ease-in-out infinite alternate;
+        }
+
+        @keyframes nosePulse {
+            from { opacity: 0.75; }
+            to   { opacity: 1; }
+        }
+
+        /* Zwevende "Ho Ho Ho!" tekstwolk */
+        .ho-ho-bubble {
+            position: absolute;
+            top: -32px;
+            left: 12%;
+            background: rgba(253, 250, 243, 0.92);
+            color: #1a120b;
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-weight: 700;
+            font-size: clamp(0.75rem, 1.8vw, 0.95rem);
+            padding: 4px 12px;
+            border-radius: 999px;
+            border: 1.5px solid var(--gold-mid);
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.35);
+            white-space: nowrap;
+            opacity: 0;
+            transform: translateY(6px) scale(0.92);
+            transition: opacity 0.45s ease, transform 0.45s ease;
+        }
+
+        .ho-ho-bubble.visible {
+            opacity: 1;
+            transform: translateY(0) scale(1);
+        }
+
+        /* =========================================================
+           3. HOOFDLAYOUT & GLASSMORPHISM KERSTKAART
+           ========================================================= */
+        .page-wrapper {
+            position: relative;
+            z-index: 5;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 24px 16px 96px;
+        }
+
+        .christmas-card {
+            width: 100%;
+            max-width: 540px;
+            background: var(--glass-bg);
+            backdrop-filter: blur(18px);
+            -webkit-backdrop-filter: blur(18px);
+            border: 1px solid var(--glass-border);
+            border-radius: 28px;
+            padding: 28px 22px 24px;
+            box-shadow:
+                0 28px 65px -15px rgba(0, 0, 0, 0.72),
+                0 0 38px -12px rgba(229, 193, 108, 0.16),
+                inset 0 1px 0 rgba(255, 255, 255, 0.12);
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Subtiele gouden sierlijn aan de bovenkant van de kaart */
+        .christmas-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 15%;
+            right: 15%;
+            height: 2px;
+            background: linear-gradient(90deg, transparent, var(--gold-light), transparent);
+            opacity: 0.75;
+        }
+
+        /* =========================================================
+           4. HEADER & KERSTGROET
+           ========================================================= */
+        .card-header {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.72rem;
+            letter-spacing: 0.24em;
+            text-transform: uppercase;
+            color: var(--gold-light);
+            opacity: 0.85;
+            margin-bottom: 8px;
+        }
+
+        .card-title {
+            font-family: var(--font-serif);
+            font-size: clamp(2rem, 6vw, 2.75rem);
+            font-weight: 700;
+            line-height: 1.15;
+            background: linear-gradient(120deg, #fff8e7 0%, #fae7b4 35%, #e5c16c 65%, #fff8e7 100%);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            animation: goldShimmer 6s linear infinite;
+            margin-bottom: 8px;
+        }
+
+        @keyframes goldShimmer {
+            0%   { background-position: 0% center; }
+            100% { background-position: 200% center; }
+        }
+
+        .card-subtitle {
+            font-size: clamp(0.88rem, 2.6vw, 1rem);
+            font-weight: 300;
+            color: var(--cream-muted);
+            letter-spacing: 0.01em;
+        }
+
+        .ornament-divider {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 14px;
+        }
+
+        .ornament-line {
+            height: 1px;
+            width: 56px;
+            background: linear-gradient(90deg, transparent, rgba(229, 193, 108, 0.55), transparent);
+        }
+
+        .ornament-star {
+            color: var(--gold-mid);
+            font-size: 0.75rem;
+        }
+
+        /* =========================================================
+           5. VIDEO-PLAYER & PLACEHOLDER OVERLAY
+           ========================================================= */
+        .video-frame {
+            position: relative;
+            width: 100%;
+            border-radius: 20px;
+            overflow: hidden;
+            background: rgba(4, 9, 16, 0.88);
+            border: 1.5px solid rgba(229, 193, 108, 0.48);
+            box-shadow:
+                0 14px 36px rgba(0, 0, 0, 0.55),
+                0 0 28px -6px rgba(229, 193, 108, 0.28);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            min-height: 240px;
+        }
+
+        #kerstVideo {
+            width: 100%;
+            max-height: 65vh;
+            object-fit: contain;
+            display: block;
+            background: #040912;
+        }
+
+        /* Sfeervolle placeholder als kerstvideo.mp4 (nog) niet gevonden is */
+        .video-placeholder {
+            position: absolute;
+            inset: 0;
+            background: radial-gradient(circle at center, rgba(16, 40, 35, 0.94) 0%, rgba(7, 16, 31, 0.98) 100%);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            text-align: center;
+            padding: 28px 22px;
+            z-index: 2;
+        }
+
+        .video-placeholder.hidden {
+            display: none;
+        }
+
+        .placeholder-icon {
+            width: 60px;
+            height: 60px;
+            border-radius: 50%;
+            background: rgba(229, 193, 108, 0.12);
+            border: 1.5px solid rgba(229, 193, 108, 0.45);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 14px;
+            color: var(--gold-light);
+            font-size: 1.5rem;
+            box-shadow: 0 0 24px rgba(229, 193, 108, 0.2);
+        }
+
+        .placeholder-title {
+            font-family: var(--font-serif);
+            font-size: 1.25rem;
+            color: var(--cream);
+            margin-bottom: 6px;
+        }
+
+        .placeholder-text {
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--cream-muted);
+            max-width: 320px;
+            margin-bottom: 18px;
+        }
+
+        .placeholder-text code {
+            background: rgba(229, 193, 108, 0.14);
+            color: var(--gold-light);
+            padding: 2px 6px;
+            border-radius: 6px;
+            font-size: 0.8rem;
+        }
+
+        .btn-gold-primary {
+            background: linear-gradient(135deg, #fae7b4 0%, #e5c16c 55%, #c5983c 100%);
+            color: #09131e;
+            border: none;
+            border-radius: 999px;
+            padding: 12px 22px;
+            font-family: var(--font-sans);
+            font-size: 0.9rem;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 8px 22px rgba(229, 193, 108, 0.32);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, filter 0.2s ease;
+        }
+
+        .btn-gold-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 26px rgba(229, 193, 108, 0.44);
+            filter: brightness(1.05);
+        }
+
+        .btn-gold-primary:active {
+            transform: translateY(0);
+        }
+
+        /* =========================================================
+           6. INTERACTIEVE EFFECTEN-BALK ("KIES JE KERSTSFEER")
+           ========================================================= */
+        .effects-section {
+            margin-top: 22px;
+            text-align: center;
+        }
+
+        .effects-label {
+            font-size: 0.74rem;
+            text-transform: uppercase;
+            letter-spacing: 0.2em;
+            color: var(--gold-light);
+            opacity: 0.85;
+            margin-bottom: 12px;
+        }
+
+        .effects-bar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .effect-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 9px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(253, 250, 243, 0.16);
+            background: rgba(253, 250, 243, 0.06);
+            color: var(--cream);
+            font-family: var(--font-sans);
+            font-size: 0.84rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.22s ease;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        .effect-pill:hover {
+            background: rgba(229, 193, 108, 0.16);
+            border-color: rgba(229, 193, 108, 0.48);
+            transform: translateY(-1px);
+        }
+
+        .effect-pill:active {
+            transform: translateY(0) scale(0.97);
+        }
+
+        /* Actieve gouden highlight-status */
+        .effect-pill.active {
+            background: linear-gradient(135deg, rgba(250, 231, 180, 0.26) 0%, rgba(229, 193, 108, 0.18) 100%);
+            border-color: var(--gold-mid);
+            color: var(--gold-light);
+            box-shadow:
+                0 0 16px rgba(229, 193, 108, 0.28),
+                inset 0 1px 0 rgba(255, 255, 255, 0.25);
+        }
+
+        .effect-pill:disabled {
+            opacity: 0.38;
+            cursor: not-allowed;
+            transform: none;
+            filter: grayscale(0.4);
+        }
+
+        .effect-pill:disabled:hover {
+            background: rgba(253, 250, 243, 0.06);
+            border-color: rgba(253, 250, 243, 0.16);
+            transform: none;
+        }
+
+        .fireworks-hint {
+            margin-top: 10px;
+            font-size: 0.76rem;
+            color: var(--gold-light);
+            opacity: 0;
+            max-height: 0;
+            overflow: hidden;
+            transition: opacity 0.35s ease, max-height 0.35s ease;
+        }
+
+        .fireworks-hint.visible {
+            opacity: 0.85;
+            max-height: 28px;
+        }
+
+        /* =========================================================
+           7. FOOTER & SUBTIELE TESTKNOP
+           ========================================================= */
+        .card-footer {
+            margin-top: 22px;
+            padding-top: 18px;
+            border-top: 1px solid rgba(229, 193, 108, 0.18);
+            text-align: center;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .closing-message {
+            font-family: var(--font-serif);
+            font-style: italic;
+            font-size: 1.08rem;
+            color: var(--gold-light);
+            letter-spacing: 0.01em;
+        }
+
+        .subtle-test-btn {
+            background: transparent;
+            border: none;
+            color: rgba(253, 250, 243, 0.42);
+            font-family: var(--font-sans);
+            font-size: 0.72rem;
+            text-decoration: underline;
+            text-underline-offset: 3px;
+            cursor: pointer;
+            padding: 4px 8px;
+            transition: color 0.2s ease;
+        }
+
+        .subtle-test-btn:hover {
+            color: var(--gold-light);
+        }
+
+        /* Verborgen file input */
+        .sr-file-input {
+            display: none;
+        }
+
+        /* Responsieve verfijning voor grotere schermen */
+        @media (min-width: 600px) {
+            .christmas-card {
+                padding: 34px 32px 26px;
+            }
+            .effect-pill {
+                padding: 10px 16px;
+                font-size: 0.86rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Laag 0: Magisch Noorderlicht (Aurora Borealis) -->
+    <div id="auroraLayer" class="aurora-layer" aria-hidden="true">
+        <div class="aurora-ribbon aurora-ribbon--1"></div>
+        <div class="aurora-ribbon aurora-ribbon--2"></div>
+        <div class="aurora-ribbon aurora-ribbon--3"></div>
+    </div>
+
+    <!-- Laag 1: Full-screen Canvas voor Sneeuw, Vuurwerk, Sterrenstof & Proost-confetti -->
+    <canvas id="effectsCanvas" aria-hidden="true"></canvas>
+
+    <!-- Laag 15: Vliegende Kerstman op arreslee met Rudolph -->
+    <div id="santaContainer" aria-hidden="true">
+        <div id="hoHoBubble" class="ho-ho-bubble">Ho Ho Ho! 🎅✨</div>
+        <svg class="santa-svg" viewBox="0 0 360 110" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <!-- Gouden teugels van de slee naar de rendieren -->
+            <path d="M118 58 Q175 72 224 55 T312 44" stroke="#e5c16c" stroke-width="1.6" stroke-dasharray="3 2" opacity="0.85"/>
+            <path d="M118 62 Q175 76 232 62" stroke="#e5c16c" stroke-width="1.2" opacity="0.65"/>
+
+            <!-- Arreslee (silhouet met gouden randaccent) -->
+            <g fill="#121824" stroke="#e5c16c" stroke-width="1.4" stroke-linejoin="round">
+                <!-- Onderstel / glijders -->
+                <path d="M22 86 L124 86 C134 86 140 78 136 70" fill="none" stroke="#fae7b4" stroke-width="2.5" stroke-linecap="round"/>
+                <path d="M44 86 L48 74 M98 86 L102 74" stroke="#e5c16c" stroke-width="2"/>
+                <!-- Bak van de slee -->
+                <path d="M26 52 C26 70 40 76 56 76 L108 76 C120 76 126 66 124 54 C118 58 108 58 102 52 L96 60 L54 60 C46 60 40 50 34 46 C28 43 26 48 26 52 Z"/>
+            </g>
+
+            <!-- Zak met cadeautjes achterin de slee -->
+            <path d="M38 56 C35 42 44 32 56 34 C66 36 70 46 66 58 Z" fill="#8c1d2c" stroke="#e5c16c" stroke-width="1.2"/>
+
+            <!-- Kerstman silhouet -->
+            <g>
+                <!-- Lichaam / jas -->
+                <path d="M68 59 C68 44 76 38 86 38 C94 38 100 45 100 59 Z" fill="#a81d2d" stroke="#fae7b4" stroke-width="1"/>
+                <!-- Zwaaiende arm -->
+                <path d="M88 45 L102 33" stroke="#a81d2d" stroke-width="6" stroke-linecap="round"/>
+                <circle cx="104" cy="31" r="3.2" fill="#fae7b4"/>
+                <!-- Hoofd & baard -->
+                <circle cx="84" cy="31" r="6.5" fill="#f7d8c4"/>
+                <path d="M81 33 C82 41 91 41 92 34 Z" fill="#ffffff"/>
+                <!-- Kerstmuts -->
+                <path d="M77 28 C78 20 88 18 92 27 Z" fill="#c92336"/>
+                <path d="M76 28 L92 27" stroke="#ffffff" stroke-width="3" stroke-linecap="round"/>
+                <circle cx="75" cy="23" r="2.6" fill="#ffffff"/>
+            </g>
+
+            <!-- Rendier 1 (achterste) -->
+            <g transform="translate(178, 30)" fill="#151d2b" stroke="#e5c16c" stroke-width="1.1">
+                <!-- Lichaam -->
+                <ellipse cx="26" cy="28" rx="18" ry="9"/>
+                <!-- Nek & kop -->
+                <path d="M38 24 L48 12 L57 14 L55 19 L46 21 L42 30 Z"/>
+                <!-- Gewei -->
+                <path d="M47 12 L44 3 M45 7 L49 5 M50 12 L52 3" stroke="#fae7b4" stroke-width="1.5" stroke-linecap="round"/>
+                <!-- Poten in galop -->
+                <path d="M14 34 L6 48 M20 35 L16 49 M34 34 L44 47 M40 32 L51 42" stroke="#151d2b" stroke-width="3" stroke-linecap="round"/>
+                <path d="M14 34 L6 48 M20 35 L16 49 M34 34 L44 47 M40 32 L51 42" stroke="#e5c16c" stroke-width="0.9" stroke-linecap="round"/>
+                <!-- Staartje -->
+                <path d="M8 26 L3 23" stroke="#fae7b4" stroke-width="2" stroke-linecap="round"/>
+            </g>
+
+            <!-- Rendier 2 (Rudolph voorop, met gloeiend rood neusje!) -->
+            <g transform="translate(262, 18)" fill="#151d2b" stroke="#e5c16c" stroke-width="1.1">
+                <!-- Lichaam -->
+                <ellipse cx="26" cy="28" rx="19" ry="9.5"/>
+                <!-- Nek & kop -->
+                <path d="M39 24 L50 11 L61 13 L58 19 L48 21 L43 30 Z"/>
+                <!-- Gewei -->
+                <path d="M49 11 L46 2 M47 6 L51 4 M52 11 L55 2" stroke="#fae7b4" stroke-width="1.6" stroke-linecap="round"/>
+                <!-- Poten in galop -->
+                <path d="M13 34 L4 49 M20 35 L16 50 M35 34 L47 47 M41 32 L54 41" stroke="#151d2b" stroke-width="3.2" stroke-linecap="round"/>
+                <path d="M13 34 L4 49 M20 35 L16 50 M35 34 L47 47 M41 32 L54 41" stroke="#e5c16c" stroke-width="0.9" stroke-linecap="round"/>
+                <!-- Staartje -->
+                <path d="M7 26 L2 22" stroke="#fae7b4" stroke-width="2" stroke-linecap="round"/>
+                <!-- Rudolph's gloeiende rode neus -->
+                <circle class="rudolph-nose" cx="61.5" cy="14.5" r="3.4" stroke="none"/>
+            </g>
+        </svg>
+    </div>
+
+    <!-- Hoofdinhoud: Gecentreerde digitale kerstkaart -->
+    <main class="page-wrapper">
+        <article class="christmas-card">
+
+            <!-- Header met feestelijke kerstgroet -->
+            <header class="card-header">
+                <div class="eyebrow">
+                    <span>✦</span>
+                    <span>Kerst 2026</span>
+                    <span>✦</span>
+                </div>
+                <h1 class="card-title">Fijne Feestdagen!</h1>
+                <p class="card-subtitle">En een prachtig nieuwjaar gewenst ✨</p>
+                <div class="ornament-divider" aria-hidden="true">
+                    <span class="ornament-line"></span>
+                    <span class="ornament-star">✦</span>
+                    <span class="ornament-line"></span>
+                </div>
+            </header>
+
+            <!-- Centrale Video-player -->
+            <section class="video-frame" aria-label="Kerstvideo">
+                <!--
+                    Zet jullie geëxporteerde video met de naam "kerstvideo.mp4"
+                    in dezelfde map op GitHub Pages naast dit index.html bestand.
+                -->
+                <video
+                    id="kerstVideo"
+                    src="kerstvideo.mp4"
+                    controls
+                    playsinline
+                    preload="metadata"
+                ></video>
+
+                <!-- Sfeervolle placeholder-overlay als kerstvideo.mp4 niet gevonden wordt -->
+                <div id="videoPlaceholder" class="video-placeholder hidden">
+                    <div class="placeholder-icon" aria-hidden="true">🎬</div>
+                    <h2 class="placeholder-title">Jullie kerstvideo komt hier</h2>
+                    <p class="placeholder-text">
+                        Plaats <code>kerstvideo.mp4</code> naast dit bestand op GitHub Pages, of kies direct een lokale video om de kaart te testen.
+                    </p>
+                    <button id="placeholderTestBtn" type="button" class="btn-gold-primary">
+                        Test met eigen video
+                    </button>
+                </div>
+
+                <!-- Verborgen file-input voor lokale video-test -->
+                <input id="localVideoInput" type="file" accept="video/*" class="sr-file-input">
+            </section>
+
+            <!-- Interactieve effecten-balk -->
+            <section class="effects-section" aria-label="Kies je kerstsfeer">
+                <p class="effects-label">Kies je kerstsfeer</p>
+                <div class="effects-bar">
+                    <button id="btnSnow" type="button" class="effect-pill active" aria-pressed="true">
+                        <span>❄️</span><span>Sneeuw</span>
+                    </button>
+                    <button id="btnPets" type="button" class="effect-pill active" aria-pressed="true">
+                        <span>🐾</span><span>Beestenboel</span>
+                    </button>
+                    <button id="btnFireworks" type="button" class="effect-pill" aria-pressed="false">
+                        <span>🎆</span><span>Vuurwerk</span>
+                    </button>
+                    <button id="btnSanta" type="button" class="effect-pill">
+                        <span>🎅</span><span>Kerstman</span>
+                    </button>
+                    <button id="btnAurora" type="button" class="effect-pill" aria-pressed="false">
+                        <span>🌌</span><span>Noorderlicht</span>
+                    </button>
+                    <button id="btnCheers" type="button" class="effect-pill">
+                        <span>🥂</span><span>Proost!</span>
+                    </button>
+                </div>
+                <p id="fireworksHint" class="fireworks-hint">
+                    ✨ Tip: tik of klik op de achtergrond om extra vuurwerk af te schieten!
+                </p>
+            </section>
+
+            <!-- Warme afsluitende footer + subtiele testknop -->
+            <footer class="card-footer">
+                <p class="closing-message">Liefs van ons allemaal 🐾🥂</p>
+                <button id="subtleTestBtn" type="button" class="subtle-test-btn">
+                    Test met een eigen video
+                </button>
+            </footer>
+
+        </article>
+    </main>
+
+    <script>
+        // =========================================================================
+        // 1. VIDEO-PLAYER & LOKALE TESTVIDEO AFHANDELING
+        // =========================================================================
+        const videoEl = document.getElementById('kerstVideo');
+        const placeholderEl = document.getElementById('videoPlaceholder');
+        const placeholderTestBtn = document.getElementById('placeholderTestBtn');
+        const subtleTestBtn = document.getElementById('subtleTestBtn');
+        const localVideoInput = document.getElementById('localVideoInput');
+
+        let currentBlobUrl = null;
+
+        // Toon nette placeholder als kerstvideo.mp4 niet geladen kan worden
+        videoEl.addEventListener('error', () => {
+            placeholderEl.classList.remove('hidden');
+        });
+
+        // Verberg placeholder zodra een video succesvol laadt
+        videoEl.addEventListener('loadedmetadata', () => {
+            placeholderEl.classList.add('hidden');
+        });
+
+        function openVideoPicker() {
+            localVideoInput.click();
+        }
+
+        placeholderTestBtn.addEventListener('click', openVideoPicker);
+        subtleTestBtn.addEventListener('click', openVideoPicker);
+
+        localVideoInput.addEventListener('change', (event) => {
+            const file = event.target.files && event.target.files[0];
+            if (!file) return;
+
+            if (currentBlobUrl) {
+                URL.revokeObjectURL(currentBlobUrl);
+            }
+            currentBlobUrl = URL.createObjectURL(file);
+            videoEl.src = currentBlobUrl;
+            placeholderEl.classList.add('hidden');
+
+            videoEl.play().catch(() => {
+                // Autoplay geblokkeerd door browser; gebruiker kan op play tikken
+            });
+
+            // Reset waarde zodat hetzelfde bestand eventueel opnieuw gekozen kan worden
+            localVideoInput.value = '';
+        });
+
+        // =========================================================================
+        // 2. CANVAS SETUP & EFFECTEN-STATUS
+        // =========================================================================
+        const canvas = document.getElementById('effectsCanvas');
+        const ctx = canvas.getContext('2d');
+
+        let width = 0;
+        let height = 0;
+        let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+        function resizeCanvas() {
+            dpr = Math.min(window.devicePixelRatio || 1, 2);
+            width = window.innerWidth;
+            height = window.innerHeight;
+            canvas.width = Math.floor(width * dpr);
+            canvas.height = Math.floor(height * dpr);
+            canvas.style.width = `${width}px`;
+            canvas.style.height = `${height}px`;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        }
+
+        const state = {
+            snow: true,
+            pets: true,
+            petsFleeing: false,
+            fireworks: false,
+            aurora: false
+        };
+
+        // Deeltjes-arrays
+        let stars = [];
+        let snowflakes = [];
+        let rockets = [];
+        let sparks = [];
+        let fireworkFlashes = [];
+        let stardust = [];
+        let cheersParticles = [];
+        let pawPrints = [];
+
+        let lastAutoRocketTime = 0;
+
+        // =========================================================================
+        // 2B. SUBTIELE STERRENHEMEL & BESNEEUWDE HEUVELRAND
+        // =========================================================================
+        function initStars() {
+            const count = Math.min(75, Math.max(35, Math.floor(width / 18)));
+            stars = [];
+            for (let i = 0; i < count; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * (height * 0.65),
+                    r: Math.random() * 1.2 + 0.35,
+                    phase: Math.random() * Math.PI * 2,
+                    speed: Math.random() * 0.018 + 0.006,
+                    gold: Math.random() < 0.25
+                });
+            }
+        }
+
+        function drawStars() {
+            for (let i = 0; i < stars.length; i++) {
+                const s = stars[i];
+                s.phase += s.speed;
+                const alpha = 0.22 + (Math.sin(s.phase) * 0.5 + 0.5) * 0.52;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.r, 0, Math.PI * 2);
+                ctx.fillStyle = s.gold
+                    ? `rgba(250, 231, 180, ${alpha})`
+                    : `rgba(253, 250, 243, ${alpha})`;
+                ctx.fill();
+            }
+        }
+
+        // Berekent de vloeiende Y-hoogte van de besneeuwde heuvelrand op positie x
+        function getHillY(x) {
+            const base = height - Math.max(46, Math.min(72, height * 0.075));
+            const wave1 = Math.sin((x / Math.max(width, 320)) * Math.PI * 2 + 0.4) * 11;
+            const wave2 = Math.cos((x / Math.max(width, 320)) * Math.PI * 3.5) * 5;
+            return base + wave1 + wave2;
+        }
+
+        function drawSnowHills() {
+            // Achterste zachte sneeuwheuvel
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            for (let x = 0; x <= width + 20; x += 20) {
+                const y = getHillY(x) - 10 + Math.sin(x * 0.012 + 1.8) * 6;
+                ctx.lineTo(x, y);
+            }
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            const backGrad = ctx.createLinearGradient(0, height - 95, 0, height);
+            backGrad.addColorStop(0, 'rgba(229, 193, 108, 0.08)');
+            backGrad.addColorStop(1, 'rgba(14, 30, 48, 0.35)');
+            ctx.fillStyle = backGrad;
+            ctx.fill();
+
+            // Voorste hoofd-sneeuwrand waar de diertjes overheen lopen
+            ctx.beginPath();
+            ctx.moveTo(0, height);
+            for (let x = 0; x <= width + 16; x += 16) {
+                ctx.lineTo(x, getHillY(x));
+            }
+            ctx.lineTo(width, height);
+            ctx.closePath();
+            const frontGrad = ctx.createLinearGradient(0, height - 85, 0, height);
+            frontGrad.addColorStop(0, 'rgba(253, 250, 243, 0.22)');
+            frontGrad.addColorStop(0.35, 'rgba(220, 232, 245, 0.14)');
+            frontGrad.addColorStop(1, 'rgba(7, 16, 31, 0.45)');
+            ctx.fillStyle = frontGrad;
+            ctx.fill();
+
+            // Subtiele gouden/ivoren glanslijn langs de heuveltop
+            ctx.beginPath();
+            for (let x = 0; x <= width + 16; x += 16) {
+                const y = getHillY(x);
+                if (x === 0) ctx.moveTo(x, y);
+                else ctx.lineTo(x, y);
+            }
+            ctx.strokeStyle = 'rgba(250, 231, 180, 0.22)';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+        }
+
+        // =========================================================================
+        // 2C. BEESTENBOEL: SUBTIELE HOND & 2 SPEELSE POEZEN LANGS DE SNEEUWRAND
+        // =========================================================================
+        const pets = {
+            dog: {
+                x: -60,
+                dir: 1,
+                speed: 0.72,
+                phase: 0,
+                jumpY: 0,
+                jumpVy: 0,
+                pauseTimer: 0,
+                lastPawX: -60
+            },
+            cat1: {
+                x: 0,
+                dir: 1,
+                speed: 0.36,
+                phase: 0,
+                jumpY: 0,
+                jumpVy: 0,
+                pauseTimer: 0,
+                batTimer: 0,
+                caneX: 0,
+                caneVx: 0,
+                caneRot: 0
+            },
+            cat2: {
+                x: 0,
+                dir: -1,
+                speed: 0.42,
+                phase: 0,
+                jumpY: 0,
+                jumpVy: 0,
+                pauseTimer: 0
+            }
+        };
+
+        function initPets() {
+            pets.dog.x = width * 0.18;
+            pets.dog.dir = 1;
+            pets.dog.jumpY = 0;
+            pets.dog.jumpVy = 0;
+            pets.dog.lastPawX = pets.dog.x;
+
+            pets.cat1.x = width * 0.62;
+            pets.cat1.dir = 1;
+            pets.cat1.jumpY = 0;
+            pets.cat1.jumpVy = 0;
+            pets.cat1.caneX = pets.cat1.x + 22;
+
+            pets.cat2.x = width * 0.82;
+            pets.cat2.dir = -1;
+            pets.cat2.jumpY = 0;
+            pets.cat2.jumpVy = 0;
+        }
+
+        function triggerPetsFlee() {
+            // Laat de hond en poezen schrikken en snel richting de dichtstbijzijnde rand rennen
+            state.petsFleeing = true;
+
+            const d = pets.dog;
+            d.pauseTimer = 0;
+            d.dir = d.x < width * 0.5 ? -1 : 1;
+            d.jumpVy = -4.2;
+
+            const c1 = pets.cat1;
+            c1.pauseTimer = 0;
+            c1.batTimer = 0;
+            c1.dir = c1.x < width * 0.5 ? -1 : 1;
+            c1.jumpVy = -5.2;
+
+            const c2 = pets.cat2;
+            c2.pauseTimer = 0;
+            c2.dir = c2.x < width * 0.5 ? -1 : 1;
+            c2.jumpVy = -5.6;
+        }
+
+        function recallPetsFromEdges() {
+            // Laat de diertjes weer rustig vanaf de zijkanten het scherm op wandelen
+            if (pets.dog.x < -45 || pets.dog.x > width + 45) {
+                pets.dog.x = -35;
+                pets.dog.dir = 1;
+                pets.dog.lastPawX = -35;
+            }
+            if (pets.cat1.x < -45 || pets.cat1.x > width + 45) {
+                pets.cat1.x = width + 30;
+                pets.cat1.dir = -1;
+                pets.cat1.caneX = width - 45;
+                pets.cat1.caneVx = 0;
+            }
+            if (pets.cat2.x < -45 || pets.cat2.x > width + 45) {
+                pets.cat2.x = width + 65;
+                pets.cat2.dir = -1;
+            }
+            pets.dog.jumpY = 0; pets.dog.jumpVy = 0;
+            pets.cat1.jumpY = 0; pets.cat1.jumpVy = 0;
+            pets.cat2.jumpY = 0; pets.cat2.jumpVy = 0;
+        }
+
+        function updateAndDrawPets() {
+            if (!state.pets && !state.petsFleeing) return;
+
+            // 1. Vervagende kleine pootafdrukjes van het hondje
+            for (let i = pawPrints.length - 1; i >= 0; i--) {
+                const p = pawPrints[i];
+                p.alpha -= 0.0022;
+                if (p.alpha <= 0) {
+                    pawPrints.splice(i, 1);
+                    continue;
+                }
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = '#fae7b4';
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, 1.5, 0, Math.PI * 2);
+                ctx.arc(p.x + 2.8, p.y - 1.2, 1.0, 0, Math.PI * 2);
+                ctx.arc(p.x - 2.4, p.y - 1.4, 1.0, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            const d = pets.dog;
+            const c1 = pets.cat1;
+            const c2 = pets.cat2;
+
+            // Vluchtmodus bij vuurwerk: alle diertjes sprinten snel het beeld uit
+            if (state.petsFleeing) {
+                const fleeSpeedDog = 6.2;
+                const fleeSpeedCat = 7.0;
+
+                // Hondje rent weg
+                if (d.jumpY < 0 || d.jumpVy < 0) {
+                    d.jumpY += d.jumpVy;
+                    d.jumpVy += 0.35;
+                    if (d.jumpY > 0) { d.jumpY = 0; d.jumpVy = 0; }
+                }
+                if (d.x > -75 && d.x < width + 75) {
+                    d.x += fleeSpeedDog * d.dir;
+                    d.phase += 0.45;
+                    drawSubtleDog(d);
+                }
+
+                // Poes 1 rent weg (zuurstokje blijft achter)
+                if (c1.jumpY < 0 || c1.jumpVy < 0) {
+                    c1.jumpY += c1.jumpVy;
+                    c1.jumpVy += 0.35;
+                    if (c1.jumpY > 0) { c1.jumpY = 0; c1.jumpVy = 0; }
+                }
+                if (c1.x > -75 && c1.x < width + 75) {
+                    c1.x += fleeSpeedCat * c1.dir;
+                    c1.phase += 0.35;
+                    drawSubtleCat(c1.x, getHillY(c1.x), c1.dir, c1.phase, c1.jumpY, false, false);
+                }
+
+                // Poes 2 rent weg
+                if (c2.jumpY < 0 || c2.jumpVy < 0) {
+                    c2.jumpY += c2.jumpVy;
+                    c2.jumpVy += 0.35;
+                    if (c2.jumpY > 0) { c2.jumpY = 0; c2.jumpVy = 0; }
+                }
+                if (c2.x > -75 && c2.x < width + 75) {
+                    c2.x += (fleeSpeedCat + 0.6) * c2.dir;
+                    c2.phase += 0.38;
+                    drawSubtleCat(c2.x, getHillY(c2.x), c2.dir, c2.phase, c2.jumpY, false, true);
+                }
+
+                // Stop vluchtmodus zodra alle drie buiten beeld zijn
+                const allGone =
+                    (d.x <= -75 || d.x >= width + 75) &&
+                    (c1.x <= -75 || c1.x >= width + 75) &&
+                    (c2.x <= -75 || c2.x >= width + 75);
+                if (allGone) {
+                    state.petsFleeing = false;
+                }
+                return;
+            }
+
+            // 2. HONDJE met kerstbotje & rood strikje (normale rustige stand)
+            if (d.pauseTimer > 0) {
+                d.pauseTimer--;
+                d.phase += 0.09; // Blijft zachtjes kwispelen tijdens pauze
+            } else {
+                d.x += d.speed * d.dir;
+                d.phase += 0.16;
+
+                // Kleine pootafdruk achterlaten
+                if (Math.abs(d.x - d.lastPawX) > 22) {
+                    pawPrints.push({
+                        x: d.x,
+                        y: getHillY(d.x) + 3,
+                        alpha: 0.38
+                    });
+                    d.lastPawX = d.x;
+                }
+
+                // Af en toe even stilhouden of aan de rand omdraaien
+                if (Math.random() < 0.0025 && d.x > 40 && d.x < width - 40) {
+                    d.pauseTimer = 70 + Math.floor(Math.random() * 70);
+                }
+                if (d.x > width + 55) {
+                    d.dir = -1;
+                    d.pauseTimer = 60;
+                } else if (d.x < -55) {
+                    d.dir = 1;
+                    d.pauseTimer = 60;
+                }
+            }
+            drawSubtleDog(d);
+
+            // 3. POES 1 speelt met een kleine rood-witte candy cane
+            c1.phase += 0.08;
+            if (c1.pauseTimer > 0) {
+                c1.pauseTimer--;
+            } else {
+                // Loopt rustig achter de candy cane aan
+                const distToCane = c1.caneX - c1.x;
+                if (Math.abs(distToCane) > 20) {
+                    c1.dir = distToCane > 0 ? 1 : -1;
+                    c1.x += c1.speed * c1.dir;
+                } else {
+                    // Geeft een speels tikje tegen de candy cane
+                    c1.batTimer = 18;
+                    const pushDir = c1.caneX > width * 0.85 ? -1 : (c1.caneX < width * 0.15 ? 1 : c1.dir);
+                    c1.dir = pushDir;
+                    c1.caneVx = pushDir * (1.5 + Math.random() * 0.9);
+                    c1.pauseTimer = 28 + Math.floor(Math.random() * 45);
+                }
+            }
+            if (c1.batTimer > 0) c1.batTimer--;
+
+            // Candy cane rolt met lichte wrijving over de sneeuwrand
+            c1.caneX += c1.caneVx;
+            c1.caneRot += c1.caneVx * 0.09;
+            c1.caneVx *= 0.965;
+            if (c1.caneX < 28) { c1.caneX = 28; c1.caneVx *= -0.5; }
+            if (c1.caneX > width - 28) { c1.caneX = width - 28; c1.caneVx *= -0.5; }
+
+            drawSubtleCandyCane(c1.caneX, getHillY(c1.caneX) - 2, c1.caneRot);
+            drawSubtleCat(c1.x, getHillY(c1.x), c1.dir, c1.phase, 0, c1.batTimer > 0, false);
+
+            // 4. POES 2 sluipt rond en maakt kleine sprongetjes achter sneeuwvlokjes/candy cane aan
+            c2.phase += 0.075;
+            if (c2.jumpY < 0 || c2.jumpVy < 0) {
+                c2.jumpY += c2.jumpVy;
+                c2.jumpVy += 0.24;
+                c2.x += c2.speed * 1.45 * c2.dir;
+                if (c2.jumpY >= 0) {
+                    c2.jumpY = 0;
+                    c2.jumpVy = 0;
+                    c2.pauseTimer = 40 + Math.floor(Math.random() * 55);
+                }
+            } else if (c2.pauseTimer > 0) {
+                c2.pauseTimer--;
+            } else {
+                c2.x += c2.speed * c2.dir;
+                if (Math.random() < 0.007 && c2.x > 40 && c2.x < width - 40) {
+                    // Klein speels sprongetje
+                    c2.jumpVy = -3.4 - Math.random() * 1.1;
+                } else if (Math.random() < 0.003) {
+                    c2.pauseTimer = 60 + Math.floor(Math.random() * 60);
+                    if (Math.random() < 0.45) c2.dir *= -1;
+                }
+                if (c2.x > width + 45) c2.dir = -1;
+                if (c2.x < -45) c2.dir = 1;
+            }
+            drawSubtleCat(c2.x, getHillY(c2.x), c2.dir, c2.phase, c2.jumpY, false, true);
+        }
+
+        function drawSubtleDog(d) {
+            const y = getHillY(d.x) + (d.jumpY || 0);
+            const isMoving = d.pauseTimer <= 0;
+            const bounce = isMoving ? Math.abs(Math.sin(d.phase)) * 2.2 : 0;
+            const legSwing = isMoving ? Math.sin(d.phase) * 4.2 : 0;
+            const tailWag = Math.sin(d.phase * 2.1) * 5;
+
+            ctx.save();
+            ctx.translate(d.x, y - bounce);
+            ctx.scale(d.dir * 0.88, 0.88);
+            ctx.globalAlpha = 0.72;
+
+            // Zacht warm goud-ivoren silhouet
+            ctx.fillStyle = '#f5e6c4';
+            ctx.strokeStyle = '#f5e6c4';
+            ctx.lineCap = 'round';
+
+            // Kwispelend staartje
+            ctx.lineWidth = 2.4;
+            ctx.beginPath();
+            ctx.moveTo(-11, -9);
+            ctx.quadraticCurveTo(-18, -15 + tailWag * 0.4, -15 + tailWag * 0.6, -19);
+            ctx.stroke();
+
+            // Pootjes in draf
+            ctx.lineWidth = 2.6;
+            ctx.beginPath();
+            ctx.moveTo(-8, -5); ctx.lineTo(-9 - legSwing, 2);
+            ctx.moveTo(-5, -5); ctx.lineTo(-4 + legSwing, 2);
+            ctx.moveTo(6, -5);  ctx.lineTo(5 + legSwing, 2);
+            ctx.moveTo(9, -5);  ctx.lineTo(10 - legSwing, 2);
+            ctx.stroke();
+
+            // Lijfje
+            ctx.beginPath();
+            ctx.ellipse(0, -8, 12, 5.5, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kopje & snuit
+            ctx.beginPath();
+            ctx.arc(12, -14, 5.2, 0, Math.PI * 2);
+            ctx.fill();
+            ctx.beginPath();
+            ctx.ellipse(16.5, -13, 3.8, 2.4, 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Hangend oortje
+            ctx.fillStyle = '#e5c16c';
+            ctx.beginPath();
+            ctx.ellipse(9.5, -13.5, 2.2, 4.2, 0.25, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Klein kerstbotje in de bek
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(16, -12.2, 8, 2.2);
+            ctx.beginPath();
+            ctx.arc(16, -12.3, 1.5, 0, Math.PI * 2);
+            ctx.arc(16, -10.1, 1.5, 0, Math.PI * 2);
+            ctx.arc(24, -12.3, 1.5, 0, Math.PI * 2);
+            ctx.arc(24, -10.1, 1.5, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Miniatuur rood strikje om het botje
+            ctx.fillStyle = '#d93848';
+            ctx.beginPath();
+            ctx.moveTo(20, -11.1);
+            ctx.lineTo(17.8, -13.2);
+            ctx.lineTo(17.8, -9.2);
+            ctx.closePath();
+            ctx.moveTo(20, -11.1);
+            ctx.lineTo(22.2, -13.2);
+            ctx.lineTo(22.2, -9.2);
+            ctx.closePath();
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawSubtleCat(x, groundY, dir, phase, jumpY, isBatting, isDarker) {
+            const tailWave = Math.sin(phase * 1.4) * 5;
+            const step = jumpY < 0 ? 3.5 : Math.sin(phase * 1.8) * 2.6;
+
+            ctx.save();
+            ctx.translate(x, groundY + jumpY);
+            ctx.scale(dir * 0.82, 0.82);
+            ctx.globalAlpha = 0.68;
+
+            const bodyColor = isDarker ? '#d8c39e' : '#f2e8d5';
+            ctx.fillStyle = bodyColor;
+            ctx.strokeStyle = bodyColor;
+            ctx.lineCap = 'round';
+
+            // Sierlijk zwiepende kattenstaart
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-9, -7);
+            ctx.bezierCurveTo(-17, -11, -18 + tailWave, -21, -12 + tailWave * 0.7, -23);
+            ctx.stroke();
+
+            // Pootjes
+            ctx.lineWidth = 2.2;
+            ctx.beginPath();
+            ctx.moveTo(-6, -4); ctx.lineTo(-7 - step, 1.5);
+            ctx.moveTo(-3, -4); ctx.lineTo(-2 + step, 1.5);
+            ctx.moveTo(5, -4);  ctx.lineTo(5 + step, 1.5);
+            // Voorpootje dat eventueel naar de candy cane tikt
+            if (isBatting) {
+                ctx.moveTo(7, -6); ctx.lineTo(15, -3);
+            } else {
+                ctx.moveTo(7, -4); ctx.lineTo(8 - step, 1.5);
+            }
+            ctx.stroke();
+
+            // Slank kattenlijfje
+            ctx.beginPath();
+            ctx.ellipse(0, -6.5, 9.5, 4.6, jumpY < 0 ? -0.18 : 0, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Kopje
+            ctx.beginPath();
+            ctx.arc(9.5, -12, 4.4, 0, Math.PI * 2);
+            ctx.fill();
+
+            // Spitse oortjes
+            ctx.beginPath();
+            ctx.moveTo(6.5, -14.5); ctx.lineTo(7.5, -19.5); ctx.lineTo(10, -15.5);
+            ctx.moveTo(9.5, -15.5); ctx.lineTo(11.8, -19.5); ctx.lineTo(12.8, -14.5);
+            ctx.fill();
+
+            ctx.restore();
+        }
+
+        function drawSubtleCandyCane(x, y, rot) {
+            ctx.save();
+            ctx.translate(x, y);
+            ctx.rotate(rot);
+            ctx.globalAlpha = 0.8;
+
+            // Witte basis van het kleine zuurstokje
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.6;
+            ctx.lineCap = 'round';
+            ctx.beginPath();
+            ctx.moveTo(-6, 0);
+            ctx.lineTo(4, 0);
+            ctx.arc(4, -2.5, 2.5, Math.PI * 0.5, -Math.PI * 0.6, true);
+            ctx.stroke();
+
+            // Subtiele rode streepjes
+            ctx.strokeStyle = '#d93848';
+            ctx.setLineDash([2.2, 2.4]);
+            ctx.beginPath();
+            ctx.moveTo(-6, 0);
+            ctx.lineTo(4, 0);
+            ctx.arc(4, -2.5, 2.5, Math.PI * 0.5, -Math.PI * 0.6, true);
+            ctx.stroke();
+
+            ctx.restore();
+        }
+
+        // =========================================================================
+        // 3. SNEEUW-SYSTEEM (ZACHTE, SFEERVOLLE SNEEUWVLOKKEN)
+        // =========================================================================
+        function initSnow() {
+            const count = Math.min(115, Math.max(45, Math.floor(width / 12)));
+            snowflakes = [];
+            for (let i = 0; i < count; i++) {
+                snowflakes.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 2.4 + 0.8,
+                    vy: Math.random() * 0.9 + 0.35,
+                    vx: (Math.random() - 0.5) * 0.35,
+                    swayPhase: Math.random() * Math.PI * 2,
+                    swaySpeed: Math.random() * 0.018 + 0.008,
+                    swayAmp: Math.random() * 0.45 + 0.15,
+                    alpha: Math.random() * 0.55 + 0.25
+                });
+            }
+        }
+
+        function updateAndDrawSnow() {
+            if (!state.snow) return;
+
+            for (let i = 0; i < snowflakes.length; i++) {
+                const f = snowflakes[i];
+                f.swayPhase += f.swaySpeed;
+                f.x += f.vx + Math.sin(f.swayPhase) * f.swayAmp;
+                f.y += f.vy;
+
+                if (f.y > height + 8) {
+                    f.y = -8;
+                    f.x = Math.random() * width;
+                }
+                if (f.x > width + 8) f.x = -8;
+                if (f.x < -8) f.x = width + 8;
+
+                ctx.beginPath();
+                ctx.arc(f.x, f.y, f.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(253, 250, 243, ${f.alpha})`;
+                ctx.fill();
+            }
+        }
+
+        // =========================================================================
+        // 4. VUURWERK-SYSTEEM (GROTE, LANGDURIGE VUURPIJLEN MET VEEL LICHT & SPETTERS)
+        // =========================================================================
+        const fireworkPalettes = [
+            ['#fff8dc', '#ffe28a', '#f5b942', '#ffffff'], // Helder goud & wit
+            ['#ff3b5c', '#ff8c69', '#ffe28a', '#ffffff'], // Feestelijk rood, koraal & goud
+            ['#2effa8', '#8affd4', '#ffe28a', '#ffffff'], // Fel smaragd & goud
+            ['#60c5ff', '#b8e6ff', '#ffe28a', '#ffffff'], // Helder ijsblauw & zilver
+            ['#d580ff', '#ff77c8', '#ffe28a', '#ffffff']  // Paars, magenta & goud
+        ];
+
+        function launchRocket(targetX = null, targetY = null) {
+            const startX = targetX !== null
+                ? targetX + (Math.random() - 0.5) * 80
+                : width * (0.1 + Math.random() * 0.8);
+            const destX = targetX !== null ? targetX : startX + (Math.random() - 0.5) * 120;
+            const destY = targetY !== null ? targetY : height * (0.1 + Math.random() * 0.38);
+
+            const palette = fireworkPalettes[Math.floor(Math.random() * fireworkPalettes.length)];
+            const dx = destX - startX;
+            const dy = destY - (height + 16);
+            const steps = 40 + Math.random() * 18;
+
+            rockets.push({
+                x: startX,
+                y: height + 16,
+                vx: dx / steps,
+                vy: dy / steps,
+                targetY: destY,
+                palette,
+                trail: []
+            });
+        }
+
+        function explodeFirework(x, y, palette) {
+            // Grote oplichtende flits achter de kerstkaart
+            fireworkFlashes.push({
+                x,
+                y,
+                radius: Math.min(width, height) * (0.28 + Math.random() * 0.14),
+                color: palette[0],
+                alpha: 0.42
+            });
+
+            // Buitenste grote krans met langdurige lichtsporen en spetters
+            const outerCount = 85 + Math.floor(Math.random() * 45);
+            const scaleBoost = Math.max(0.85, Math.min(1.45, width / 950));
+            for (let i = 0; i < outerCount; i++) {
+                const angle = (Math.PI * 2 * i) / outerCount + (Math.random() - 0.5) * 0.15;
+                const speed = (Math.random() * 5.8 + 2.4) * scaleBoost;
+                const color = palette[Math.floor(Math.random() * palette.length)];
+                sparks.push({
+                    x,
+                    y,
+                    prevX: x,
+                    prevY: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.0055 + 0.0055, // Lang zichtbaar!
+                    gravity: 0.042,
+                    drag: 0.978,
+                    radius: Math.random() * 2.4 + 1.4,
+                    twinkle: Math.random() < 0.45,
+                    color
+                });
+            }
+
+            // Binnenste heldere kern-explosie voor extra vol vuurwerk
+            const innerCount = 34 + Math.floor(Math.random() * 18);
+            const innerColor = palette[1] || '#ffffff';
+            for (let i = 0; i < innerCount; i++) {
+                const angle = (Math.PI * 2 * i) / innerCount + (Math.random() - 0.5) * 0.2;
+                const speed = (Math.random() * 2.6 + 0.8) * scaleBoost;
+                sparks.push({
+                    x,
+                    y,
+                    prevX: x,
+                    prevY: y,
+                    vx: Math.cos(angle) * speed,
+                    vy: Math.sin(angle) * speed,
+                    alpha: 1,
+                    decay: Math.random() * 0.007 + 0.008,
+                    gravity: 0.035,
+                    drag: 0.968,
+                    radius: Math.random() * 2.0 + 1.1,
+                    twinkle: true,
+                    color: i % 3 === 0 ? '#ffffff' : innerColor
+                });
+            }
+        }
+
+        function updateAndDrawFireworks(timestamp) {
+            // Regelmatig grote vuurpijlen afschieten als vuurwerk aan staat
+            if (state.fireworks && timestamp - lastAutoRocketTime > 850) {
+                launchRocket();
+                // Regelmatig een tweede vuurpijl kort erachteraan voor een volle lucht
+                if (Math.random() < 0.45) {
+                    setTimeout(() => {
+                        if (state.fireworks) launchRocket();
+                    }, 220);
+                }
+                lastAutoRocketTime = timestamp - Math.random() * 220;
+            }
+
+            ctx.save();
+            ctx.globalCompositeOperation = 'lighter';
+
+            // 1. Oplichtende lichtflitsen in de nachthemel
+            for (let i = fireworkFlashes.length - 1; i >= 0; i--) {
+                const fl = fireworkFlashes[i];
+                fl.alpha -= 0.014;
+                if (fl.alpha <= 0) {
+                    fireworkFlashes.splice(i, 1);
+                    continue;
+                }
+                const grad = ctx.createRadialGradient(fl.x, fl.y, 0, fl.x, fl.y, fl.radius);
+                grad.addColorStop(0, `rgba(255, 250, 235, ${fl.alpha})`);
+                grad.addColorStop(0.35, `rgba(250, 220, 140, ${fl.alpha * 0.55})`);
+                grad.addColorStop(1, 'rgba(250, 220, 140, 0)');
+                ctx.fillStyle = grad;
+                ctx.beginPath();
+                ctx.arc(fl.x, fl.y, fl.radius, 0, Math.PI * 2);
+                ctx.fill();
+            }
+
+            // 2. Opstijgende grote vuurpijlen met lange gloeiende staart & uitlaatvonkjes
+            for (let i = rockets.length - 1; i >= 0; i--) {
+                const r = rockets[i];
+                r.trail.push({ x: r.x, y: r.y });
+                if (r.trail.length > 16) r.trail.shift();
+
+                r.x += r.vx;
+                r.y += r.vy;
+
+                // Strooi kleine gouden staartspetters tijdens het opstijgen
+                if (Math.random() < 0.75) {
+                    sparks.push({
+                        x: r.x + (Math.random() - 0.5) * 4,
+                        y: r.y + (Math.random() - 0.5) * 4,
+                        prevX: r.x,
+                        prevY: r.y,
+                        vx: (Math.random() - 0.5) * 1.1,
+                        vy: Math.random() * 1.2 + 0.4,
+                        alpha: 0.85,
+                        decay: 0.032,
+                        gravity: 0.04,
+                        drag: 0.96,
+                        radius: 1.4,
+                        twinkle: false,
+                        color: '#ffe8a3'
+                    });
+                }
+
+                // Gloeiende lichtstaart
+                if (r.trail.length > 1) {
+                    for (let t = 1; t < r.trail.length; t++) {
+                        const p0 = r.trail[t - 1];
+                        const p1 = r.trail[t];
+                        const ratio = t / r.trail.length;
+                        ctx.beginPath();
+                        ctx.moveTo(p0.x, p0.y);
+                        ctx.lineTo(p1.x, p1.y);
+                        ctx.strokeStyle = `rgba(255, 236, 175, ${ratio * 0.85})`;
+                        ctx.lineWidth = ratio * 3.8;
+                        ctx.lineCap = 'round';
+                        ctx.stroke();
+                    }
+                }
+
+                // Felle kop van de vuurpijl
+                const headGlow = ctx.createRadialGradient(r.x, r.y, 0, r.x, r.y, 12);
+                headGlow.addColorStop(0, 'rgba(255, 255, 255, 1)');
+                headGlow.addColorStop(0.4, 'rgba(255, 226, 138, 0.75)');
+                headGlow.addColorStop(1, 'rgba(255, 226, 138, 0)');
+                ctx.fillStyle = headGlow;
+                ctx.beginPath();
+                ctx.arc(r.x, r.y, 12, 0, Math.PI * 2);
+                ctx.fill();
+
+                if (r.y <= r.targetY) {
+                    explodeFirework(r.x, r.y, r.palette);
+                    rockets.splice(i, 1);
+                }
+            }
+
+            // 3. Langdurige spetters & lichtsporen met glinstering
+            for (let i = sparks.length - 1; i >= 0; i--) {
+                const s = sparks[i];
+                s.prevX = s.x;
+                s.prevY = s.y;
+                s.vx *= s.drag;
+                s.vy *= s.drag;
+                s.vy += s.gravity;
+                s.x += s.vx;
+                s.y += s.vy;
+                s.alpha -= s.decay;
+
+                if (s.alpha <= 0) {
+                    sparks.splice(i, 1);
+                    continue;
+                }
+
+                const flicker = s.twinkle && Math.random() < 0.28 ? 0.35 : 1;
+                const drawAlpha = Math.max(0, Math.min(1, s.alpha * flicker));
+
+                // Lichtspoor achter elke spetter
+                ctx.globalAlpha = drawAlpha * 0.85;
+                ctx.beginPath();
+                ctx.moveTo(s.prevX, s.prevY);
+                ctx.lineTo(s.x, s.y);
+                ctx.strokeStyle = s.color;
+                ctx.lineWidth = s.radius * 1.15;
+                ctx.lineCap = 'round';
+                ctx.stroke();
+
+                // Helder brandend puntje
+                ctx.globalAlpha = drawAlpha;
+                ctx.beginPath();
+                ctx.arc(s.x, s.y, s.radius, 0, Math.PI * 2);
+                ctx.fillStyle = s.alpha > 0.72 ? '#ffffff' : s.color;
+                ctx.fill();
+            }
+
+            ctx.restore();
+        }
+
+        // Klikken/tikken op de achtergrond schiet extra vuurwerk af als vuurwerk aan staat
+        document.addEventListener('pointerdown', (event) => {
+            if (!state.fireworks) return;
+            // Negeer klikken binnen de kerstkaart zelf zodat video & knoppen vrij blijven
+            if (event.target.closest('.christmas-card')) return;
+            launchRocket(event.clientX, event.clientY);
+        });
+
+        // =========================================================================
+        // 5. KERSTMAN OP ARRESLEE + GOUDEN STERRENSTOF
+        // =========================================================================
+        const santaContainer = document.getElementById('santaContainer');
+        const hoHoBubble = document.getElementById('hoHoBubble');
+        const btnSanta = document.getElementById('btnSanta');
+
+        let santaActive = false;
+        let santaStartTime = 0;
+        const santaDuration = 6800; // ms voor een elegante overtocht
+
+        function spawnStardust(x, y) {
+            for (let i = 0; i < 2; i++) {
+                stardust.push({
+                    x: x + (Math.random() - 0.5) * 14,
+                    y: y + (Math.random() - 0.5) * 14,
+                    vx: -Math.random() * 1.4 - 0.3,
+                    vy: (Math.random() - 0.5) * 0.9 + 0.25,
+                    size: Math.random() * 2.6 + 1.2,
+                    alpha: 1,
+                    decay: Math.random() * 0.02 + 0.015,
+                    color: Math.random() < 0.7 ? '#fae7b4' : '#ffffff'
+                });
+            }
+        }
+
+        function triggerSanta() {
+            santaActive = true;
+            santaStartTime = performance.now();
+            santaContainer.classList.add('flying');
+            btnSanta.classList.add('active');
+        }
+
+        function updateSanta(timestamp) {
+            if (!santaActive) return;
+
+            const elapsed = timestamp - santaStartTime;
+            const progress = elapsed / santaDuration;
+
+            if (progress >= 1) {
+                santaActive = false;
+                santaContainer.classList.remove('flying');
+                hoHoBubble.classList.remove('visible');
+                btnSanta.classList.remove('active');
+                return;
+            }
+
+            const santaWidth = santaContainer.offsetWidth || 240;
+            // Beweeg van links buiten beeld naar rechts buiten beeld
+            const x = -santaWidth + progress * (width + santaWidth * 2);
+            // Elegante golvende boog hoog over het scherm
+            const baseArcY = height * 0.22 - Math.sin(progress * Math.PI) * (height * 0.12);
+            const waveY = Math.sin(progress * Math.PI * 4) * 16;
+            const y = Math.max(42, baseArcY + waveY);
+
+            // Lichte kanteling mee met de golfbeweging
+            const tilt = Math.cos(progress * Math.PI * 4) * 5 - Math.cos(progress * Math.PI) * 4;
+
+            santaContainer.style.transform = `translate3d(${x}px, ${y}px, 0) rotate(${tilt}deg)`;
+
+            // Toon "Ho Ho Ho!" tekstwolk in het midden van de vlucht
+            if (progress > 0.2 && progress < 0.72) {
+                hoHoBubble.classList.add('visible');
+            } else {
+                hoHoBubble.classList.remove('visible');
+            }
+
+            // Gouden sterrenstof achter de slee uitstrooien
+            spawnStardust(x + santaWidth * 0.14, y + 48);
+        }
+
+        function updateAndDrawStardust() {
+            for (let i = stardust.length - 1; i >= 0; i--) {
+                const p = stardust[i];
+                p.x += p.vx;
+                p.y += p.vy;
+                p.alpha -= p.decay;
+
+                if (p.alpha <= 0) {
+                    stardust.splice(i, 1);
+                    continue;
+                }
+
+                ctx.save();
+                ctx.globalAlpha = p.alpha;
+                ctx.fillStyle = p.color;
+                ctx.beginPath();
+                ctx.arc(p.x, p.y, p.size, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+        }
+
+        // =========================================================================
+        // 6. PROOST! EFFECT (GOUDEN CONFETTI, STERRETJES & CHAMPAGNE-BUBBELS)
+        // =========================================================================
+        function triggerCheers() {
+            const confettiColors = ['#fae7b4', '#e5c16c', '#ffffff', '#f3b749', '#ffdf8e'];
+
+            // Gouden confetti & sterretjes explosie vanaf onderaan
+            for (let i = 0; i < 70; i++) {
+                const fromLeft = i % 2 === 0;
+                const startX = fromLeft ? width * (0.15 + Math.random() * 0.35) : width * (0.5 + Math.random() * 0.35);
+                cheersParticles.push({
+                    type: 'confetti',
+                    x: startX,
+                    y: height + 10,
+                    vx: (Math.random() - 0.5) * 9,
+                    vy: -(Math.random() * 11 + 8),
+                    gravity: 0.22,
+                    w: Math.random() * 7 + 4,
+                    h: Math.random() * 4 + 3,
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.2,
+                    color: confettiColors[Math.floor(Math.random() * confettiColors.length)],
+                    alpha: 1
+                });
+            }
+
+            // Opstijgende champagne-bubbels over de hele breedte
+            for (let i = 0; i < 42; i++) {
+                cheersParticles.push({
+                    type: 'bubble',
+                    x: Math.random() * width,
+                    y: height + Math.random() * 120,
+                    vx: (Math.random() - 0.5) * 0.6,
+                    vy: -(Math.random() * 2.8 + 1.8),
+                    radius: Math.random() * 6 + 2.5,
+                    wobble: Math.random() * Math.PI * 2,
+                    alpha: Math.random() * 0.55 + 0.35
+                });
+            }
+        }
+
+        function updateAndDrawCheers() {
+            for (let i = cheersParticles.length - 1; i >= 0; i--) {
+                const p = cheersParticles[i];
+
+                if (p.type === 'confetti') {
+                    p.vy += p.gravity;
+                    p.vx *= 0.99;
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.rotation += p.rotSpeed;
+                    if (p.vy > 0) p.alpha -= 0.011;
+
+                    if (p.alpha <= 0 || p.y > height + 40) {
+                        cheersParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.translate(p.x, p.y);
+                    ctx.rotate(p.rotation);
+                    ctx.fillStyle = p.color;
+                    ctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+                    ctx.restore();
+                } else {
+                    // Champagne-bubbel
+                    p.wobble += 0.06;
+                    p.x += p.vx + Math.sin(p.wobble) * 0.55;
+                    p.y += p.vy;
+                    p.alpha -= 0.004;
+
+                    if (p.alpha <= 0 || p.y < -20) {
+                        cheersParticles.splice(i, 1);
+                        continue;
+                    }
+
+                    ctx.save();
+                    ctx.globalAlpha = p.alpha;
+                    ctx.beginPath();
+                    ctx.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
+                    ctx.strokeStyle = '#fae7b4';
+                    ctx.lineWidth = 1.2;
+                    ctx.fillStyle = 'rgba(250, 231, 180, 0.16)';
+                    ctx.fill();
+                    ctx.stroke();
+
+                    // Klein glanspuntje in de bubbel
+                    ctx.beginPath();
+                    ctx.arc(p.x - p.radius * 0.32, p.y - p.radius * 0.32, p.radius * 0.22, 0, Math.PI * 2);
+                    ctx.fillStyle = '#ffffff';
+                    ctx.fill();
+                    ctx.restore();
+                }
+            }
+        }
+
+        // =========================================================================
+        // 7. KNOPPEN KOPPELEN
+        // =========================================================================
+        const btnSnow = document.getElementById('btnSnow');
+        const btnPets = document.getElementById('btnPets');
+        const btnFireworks = document.getElementById('btnFireworks');
+        const btnAurora = document.getElementById('btnAurora');
+        const btnCheers = document.getElementById('btnCheers');
+        const auroraLayer = document.getElementById('auroraLayer');
+        const fireworksHint = document.getElementById('fireworksHint');
+
+        btnSnow.addEventListener('click', () => {
+            state.snow = !state.snow;
+            btnSnow.classList.toggle('active', state.snow);
+            btnSnow.setAttribute('aria-pressed', String(state.snow));
+        });
+
+        btnPets.addEventListener('click', () => {
+            if (state.fireworks) return; // Geblokkeerd zolang vuurwerk aan staat
+            state.pets = !state.pets;
+            btnPets.classList.toggle('active', state.pets);
+            btnPets.setAttribute('aria-pressed', String(state.pets));
+
+            if (state.pets) {
+                state.petsFleeing = false;
+                recallPetsFromEdges();
+            }
+        });
+
+        btnFireworks.addEventListener('click', () => {
+            state.fireworks = !state.fireworks;
+            btnFireworks.classList.toggle('active', state.fireworks);
+            btnFireworks.setAttribute('aria-pressed', String(state.fireworks));
+            fireworksHint.classList.toggle('visible', state.fireworks);
+
+            if (state.fireworks) {
+                // Direct een mooie salvo van 3 grote vuurpijlen afschieten
+                launchRocket(width * 0.22, height * 0.22);
+                setTimeout(() => launchRocket(width * 0.78, height * 0.18), 200);
+                setTimeout(() => launchRocket(width * 0.5, height * 0.14), 450);
+                lastAutoRocketTime = performance.now();
+
+                // Hond en poezen schrikken, vluchten weg en knopje Beestenboel gaat uit & op slot
+                if (state.pets) {
+                    state.pets = false;
+                    triggerPetsFlee();
+                }
+                btnPets.classList.remove('active');
+                btnPets.setAttribute('aria-pressed', 'false');
+                btnPets.disabled = true;
+                btnPets.title = 'De hond en poezen zijn gevlucht voor het vuurwerk!';
+            } else {
+                // Vuurwerk is weer uit: knopje Beestenboel mag weer aangezet worden
+                btnPets.disabled = false;
+                btnPets.title = 'Roep de hond en poezen weer terug';
+            }
+        });
+
+        btnSanta.addEventListener('click', () => {
+            triggerSanta();
+        });
+
+        btnAurora.addEventListener('click', () => {
+            state.aurora = !state.aurora;
+            btnAurora.classList.toggle('active', state.aurora);
+            btnAurora.setAttribute('aria-pressed', String(state.aurora));
+            auroraLayer.classList.toggle('active', state.aurora);
+        });
+
+        btnCheers.addEventListener('click', () => {
+            triggerCheers();
+            btnCheers.classList.add('active');
+            setTimeout(() => btnCheers.classList.remove('active'), 650);
+        });
+
+        // =========================================================================
+        // 8. HOOFD-ANIMATIELUS
+        // =========================================================================
+        function animate(timestamp) {
+            ctx.clearRect(0, 0, width, height);
+
+            drawStars();
+            drawSnowHills();
+            updateAndDrawPets();
+            updateAndDrawSnow();
+            updateAndDrawFireworks(timestamp);
+            updateSanta(timestamp);
+            updateAndDrawStardust();
+            updateAndDrawCheers();
+
+            requestAnimationFrame(animate);
+        }
+
+        function startApp() {
+            resizeCanvas();
+            initStars();
+            initSnow();
+            initPets();
+            requestAnimationFrame(animate);
+        }
+
+        window.addEventListener('resize', () => {
+            resizeCanvas();
+            initStars();
+            initSnow();
+            initPets();
+        });
+
+        startApp();
+    </script>
+</body>
+</html>
