@@ -201,6 +201,13 @@
             padding: 24px 16px 96px;
         }
 
+        /* Tijdens de vuurwerk-finale wordt de kaart doorzichtiger zodat het vuurwerk erdoorheen schijnt */
+        body.finale .christmas-card {
+            background: rgba(6, 14, 26, 0.35);
+            backdrop-filter: blur(3px);
+            -webkit-backdrop-filter: blur(3px);
+        }
+
         .christmas-card {
             width: 100%;
             max-width: 540px;
@@ -216,6 +223,7 @@
                 inset 0 1px 0 rgba(255, 255, 255, 0.12);
             position: relative;
             overflow: hidden;
+            transition: background 1.2s ease, backdrop-filter 1.2s ease, -webkit-backdrop-filter 1.2s ease;
         }
 
         /* Subtiele gouden sierlijn aan de bovenkant van de kaart */
@@ -415,7 +423,8 @@
             text-transform: uppercase;
             letter-spacing: 0.2em;
             color: var(--gold-light);
-            opacity: 0.85;
+            opacity: 1;
+            font-weight: 600;
             margin-bottom: 12px;
         }
 
@@ -432,12 +441,13 @@
             gap: 6px;
             padding: 9px 14px;
             border-radius: 999px;
-            border: 1px solid rgba(253, 250, 243, 0.16);
-            background: rgba(253, 250, 243, 0.06);
-            color: var(--cream);
+            border: 1.5px solid rgba(229, 193, 108, 0.55);
+            background: rgba(10, 22, 40, 0.92);
+            color: #fdfaf3;
             font-family: var(--font-sans);
-            font-size: 0.84rem;
-            font-weight: 500;
+            font-size: 0.9rem;
+            font-weight: 600;
+            box-shadow: 0 3px 10px rgba(0, 0, 0, 0.45);
             cursor: pointer;
             transition: all 0.22s ease;
             user-select: none;
@@ -456,9 +466,9 @@
 
         /* Actieve gouden highlight-status */
         .effect-pill.active {
-            background: linear-gradient(135deg, rgba(250, 231, 180, 0.26) 0%, rgba(229, 193, 108, 0.18) 100%);
-            border-color: var(--gold-mid);
-            color: var(--gold-light);
+            background: linear-gradient(135deg, #f6dd98 0%, #d9ac4f 100%);
+            border-color: #fae7b4;
+            color: #1a1206;
             box-shadow:
                 0 0 16px rgba(229, 193, 108, 0.28),
                 inset 0 1px 0 rgba(255, 255, 255, 0.25);
@@ -472,8 +482,8 @@
         }
 
         .effect-pill:disabled:hover {
-            background: rgba(253, 250, 243, 0.06);
-            border-color: rgba(253, 250, 243, 0.16);
+            background: rgba(10, 22, 40, 0.92);
+            border-color: rgba(229, 193, 108, 0.55);
             transform: none;
         }
 
@@ -711,9 +721,6 @@
             <!-- Warme afsluitende footer + subtiele testknop -->
             <footer class="card-footer">
                 <p class="closing-message">Liefs van ons allemaal 🐾🥂</p>
-                <button id="subtleTestBtn" type="button" class="subtle-test-btn">
-                    Test met een eigen video
-                </button>
             </footer>
 
         </article>
@@ -726,7 +733,6 @@
         const videoEl = document.getElementById('kerstVideo');
         const placeholderEl = document.getElementById('videoPlaceholder');
         const placeholderTestBtn = document.getElementById('placeholderTestBtn');
-        const subtleTestBtn = document.getElementById('subtleTestBtn');
         const localVideoInput = document.getElementById('localVideoInput');
 
         let currentBlobUrl = null;
@@ -746,7 +752,6 @@
         }
 
         placeholderTestBtn.addEventListener('click', openVideoPicker);
-        subtleTestBtn.addEventListener('click', openVideoPicker);
 
         localVideoInput.addEventListener('change', (event) => {
             const file = event.target.files && event.target.files[0];
@@ -1818,8 +1823,9 @@
             }
         });
 
-        btnFireworks.addEventListener('click', () => {
-            state.fireworks = !state.fireworks;
+        function setFireworks(on) {
+            if (state.fireworks === on) return;
+            state.fireworks = on;
             btnFireworks.classList.toggle('active', state.fireworks);
             btnFireworks.setAttribute('aria-pressed', String(state.fireworks));
             fireworksHint.classList.toggle('visible', state.fireworks);
@@ -1845,6 +1851,37 @@
                 btnPets.disabled = false;
                 btnPets.title = 'Roep de hond en poezen weer terug';
             }
+        }
+
+        btnFireworks.addEventListener('click', () => {
+            setFireworks(!state.fireworks);
+            if (!state.fireworks) document.body.classList.remove('finale');
+        });
+
+        // Vuurwerk-finale: zodra de eindtitel "Fijne feestdagen" in beeld komt.
+        // Pas FINALE_START (in seconden) aan om het vuurwerk eerder of later te laten beginnen.
+        const FINALE_START = 19;
+        let finaleFired = false;
+
+        function launchFinale() {
+            setFireworks(true);
+            document.body.classList.add('finale');
+            const salvo = [
+                [0.15, 0.20], [0.85, 0.18], [0.50, 0.12], [0.30, 0.28], [0.70, 0.26],
+                [0.10, 0.12], [0.90, 0.10], [0.40, 0.16], [0.60, 0.20], [0.50, 0.08]
+            ];
+            salvo.forEach(([fx, fy], i) => {
+                setTimeout(() => launchRocket(width * fx, height * fy), 600 + i * 260);
+            });
+        }
+
+        videoEl.addEventListener('timeupdate', () => {
+            if (!finaleFired && videoEl.currentTime >= FINALE_START) {
+                finaleFired = true;
+                launchFinale();
+            }
+            // Bij terugspoelen naar het begin mag de finale opnieuw afgaan
+            if (videoEl.currentTime < FINALE_START - 2) finaleFired = false;
         });
 
         btnSanta.addEventListener('click', () => {
