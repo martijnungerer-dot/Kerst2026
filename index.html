@@ -332,6 +332,69 @@
             background: #040912;
         }
 
+        /* Knopje voor bijna-fullscreen weergave van de video */
+        .theater-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            z-index: 3;
+            width: 38px;
+            height: 38px;
+            border-radius: 50%;
+            border: 1.5px solid rgba(229, 193, 108, 0.7);
+            background: rgba(6, 14, 26, 0.72);
+            color: #fae7b4;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            padding: 0;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+            -webkit-tap-highlight-color: transparent;
+            transition: background 0.2s ease, transform 0.2s ease;
+        }
+        .theater-btn:hover { background: rgba(229, 193, 108, 0.3); }
+        .theater-btn:active { transform: scale(0.94); }
+        .theater-btn svg { width: 18px; height: 18px; }
+        .theater-btn .icon-close { display: none; }
+        .video-frame.theater .theater-btn .icon-open { display: none; }
+        .video-frame.theater .theater-btn .icon-close { display: block; }
+
+        /* Bijna-fullscreen: video groot in beeld met een donkere achtergrond eromheen */
+        .theater-backdrop {
+            position: fixed;
+            inset: 0;
+            z-index: 49;
+            background: rgba(2, 6, 12, 0.86);
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+        }
+        body.theater { overflow: hidden; }
+        body.theater .page-wrapper { z-index: 40; }
+        body.theater .theater-backdrop { opacity: 1; pointer-events: auto; }
+        body.theater .christmas-card {
+            backdrop-filter: none !important;
+            -webkit-backdrop-filter: none !important;
+            transition: none !important;
+        }
+        .video-frame.theater {
+            position: fixed;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            width: auto;
+            max-width: 96vw;
+            min-height: 0;
+            z-index: 50;
+        }
+        .video-frame.theater #kerstVideo {
+            width: auto;
+            max-width: 96vw;
+            max-height: 92vh;
+            max-height: 92svh;
+        }
+
         /* Sfeervolle placeholder als kerstvideo.mp4 (nog) niet gevonden is */
         .video-placeholder {
             position: absolute;
@@ -644,6 +707,7 @@
 
     <!-- Hoofdinhoud: Gecentreerde digitale kerstkaart -->
     <main class="page-wrapper">
+        <div id="theaterBackdrop" class="theater-backdrop" aria-hidden="true"></div>
         <article class="christmas-card">
 
             <!-- Header met feestelijke kerstgroet -->
@@ -675,6 +739,11 @@
                     playsinline
                     preload="metadata"
                 ></video>
+
+                <button id="theaterBtn" type="button" class="theater-btn" aria-label="Video groot afspelen">
+                    <svg class="icon-open" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h6v6M9 21H3v-6M21 3l-7 7M3 21l7-7"/></svg>
+                    <svg class="icon-close" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+                </button>
 
                 <!-- Sfeervolle placeholder-overlay als kerstvideo.mp4 niet gevonden wordt -->
                 <div id="videoPlaceholder" class="video-placeholder hidden">
@@ -747,6 +816,26 @@
         // Verberg placeholder zodra een video succesvol laadt
         videoEl.addEventListener('loadedmetadata', () => {
             placeholderEl.classList.add('hidden');
+        });
+
+        // Bijna-fullscreen weergave aan/uit
+        const videoFrameEl = document.querySelector('.video-frame');
+        const theaterBtn = document.getElementById('theaterBtn');
+        const theaterBackdrop = document.getElementById('theaterBackdrop');
+
+        function setTheater(on) {
+            videoFrameEl.classList.toggle('theater', on);
+            document.body.classList.toggle('theater', on);
+            theaterBtn.setAttribute('aria-label', on ? 'Grote weergave sluiten' : 'Video groot afspelen');
+        }
+
+        theaterBtn.addEventListener('click', (e) => {
+            e.stopPropagation();
+            setTheater(!videoFrameEl.classList.contains('theater'));
+        });
+        theaterBackdrop.addEventListener('click', () => setTheater(false));
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape') setTheater(false);
         });
 
         function openVideoPicker() {
